@@ -1,0 +1,10 @@
+{
+  "id": "inklayer-pdf",
+  "name": "InkLayer PDF",
+  "version": "0.18.0",
+  "minAppVersion": "1.15.1",
+  "description": "Write in .ink notebooks and annotate PDFs with a pen, keeping the original files untouched.",
+  "author": "Caio Dutra",
+  "authorUrl": "https://github.com/cmsdutra",
+  "isDesktopOnly": false
+}

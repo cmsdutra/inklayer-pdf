@@ -1,0 +1,34 @@
+{
+  "name": "inklayer-pdf",
+  "version": "0.18.0",
+  "description": "Write in .ink notebooks and annotate PDFs with a pen, keeping the original files untouched.",
+  "license": "GPL-3.0-only",
+  "repository": "github:cmsdutra/inklayer-pdf",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "test": "vitest run",
+    "lint": "eslint src tests && prettier --check src tests scripts",
+    "format": "prettier --write src tests scripts",
+    "deploy": "npm run build && node --env-file-if-exists=.env scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.13",
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "jsdom": "^27.4.0",
+    "obsidian": "^1.16.0",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.1",
+    "pdf-lib": "^1.17.1"
+  }
+}

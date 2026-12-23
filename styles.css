@@ -1,0 +1,889 @@
+.inklayer-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* A área de escrita fica fora do leitor para preservar a captura da caneta. */
+.inklayer-input {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+/* O círculo mostra o alcance da borracha: 9 px de raio, como em eraser.ts. */
+.inklayer-input.inklayer-eraser, .ink-book-scroll.is-writing.is-erasing canvas {
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="9" fill="%23fff8" stroke="%23555"/></svg>') 10 10, cell;
+}
+.inklayer-input[hidden], .inklayer-dock [hidden] { display: none !important; }
+
+/* Controles na barra superior do leitor. A barra fica acima da superfície de
+   escrita, que cobre todo o leitor, e continua disponível em Escrever.
+   Em telas estreitas ela rola na horizontal, e o ⋯ permanece à vista. */
+.pdf-toolbar.inklayer-bar { z-index: 30; }
+.pdf-toolbar.inklayer-drawing { pointer-events: none; }
+.inklayer-strip { display: contents; }
+.inklayer-strip [hidden] { display: none !important; }
+.inklayer-bar .inklayer-strip {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: 12px;
+}
+.inklayer-bar .inklayer-strip button {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-s);
+  color: var(--icon-color);
+  background: transparent;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.inklayer-bar .inklayer-strip .inklayer-color { width: 28px; }
+.inklayer-bar .inklayer-strip .inklayer-arrow { font-size: 20px; }
+.inklayer-bar .inklayer-strip button:disabled { opacity: .35; }
+.inklayer-bar .inklayer-strip button:hover { background: var(--background-modifier-hover); }
+.inklayer-bar .inklayer-strip .inklayer-mode,
+.inklayer-bar .inklayer-strip button:is([aria-pressed="true"], [aria-expanded="true"]):not(.inklayer-color) {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.inklayer-bar .inklayer-strip select { flex: 0 0 auto; height: 32px; font-size: 13px; }
+.inklayer-bar .inklayer-strip .inklayer-trigger {
+  position: sticky;
+  inset-inline-end: 0;
+  background: var(--background-primary);
+}
+/* Com o cabeçalho da aba visível, ↶ e ↷ ficam nele, e não na barra. */
+body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: none; }
+.inklayer-action[aria-disabled="true"] { opacity: .35; }
+.inklayer-icon { display: grid; place-items: center; }
+.inklayer-tools .inklayer-icon { display: none; }
+/* O modo mostra o texto: o ícone se confundiria com o da Caneta. */
+.inklayer-bar .inklayer-strip .inklayer-mode { width: auto; padding: 0 12px; }
+.inklayer-bar .inklayer-mode:not(.inklayer-lock) .inklayer-icon { display: none; }
+/* O cadeado cabe em um ícone e só se destaca com a navegação bloqueada. */
+.inklayer-bar .inklayer-strip .inklayer-lock { width: 32px; padding: 0; }
+.inklayer-bar .inklayer-strip .inklayer-lock[aria-pressed="false"] {
+  background: transparent;
+  color: var(--icon-color);
+}
+.inklayer-bar button:is(:not(.inklayer-mode), .inklayer-lock) > .inklayer-icon + .inklayer-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Com caneta ou dedo, a área de toque mínima é de 40 px. */
+@media (any-pointer: coarse) {
+  .inklayer-bar .inklayer-strip :is(button, select) { height: 40px; }
+  .inklayer-bar .inklayer-strip button { width: 40px; }
+  .inklayer-bar .inklayer-strip .inklayer-color { width: 36px; }
+  .inklayer-bar .inklayer-strip .inklayer-lock { width: 40px; }
+}
+
+/* Somente os elementos visíveis interceptam eventos. O espaço abaixo
+   do botão continua disponível para leitura, pinça e escrita. */
+.inklayer-dock {
+  position: absolute;
+  top: min(76px, 16%);
+  bottom: 12px;
+  left: 12px;
+  width: min(306px, calc(100% - 24px));
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.inklayer-dock.inklayer-right {
+  left: auto;
+  right: 12px;
+  align-items: flex-end;
+}
+.inklayer-dock.inklayer-under-bar { top: 56px; }
+.inklayer-dock .inklayer-trigger,
+.inklayer-dock .inklayer-tools {
+  pointer-events: auto;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-s);
+}
+.inklayer-dock .inklayer-trigger {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  opacity: .76;
+  touch-action: manipulation;
+}
+.inklayer-dock .inklayer-trigger:is(:focus-visible, :hover, [aria-expanded="true"]) {
+  opacity: 1;
+}
+.inklayer-trigger.inklayer-writing {
+  box-shadow: inset 0 -3px var(--ink), var(--shadow-s);
+}
+.inklayer-dock .inklayer-trigger:disabled {
+  pointer-events: none;
+  opacity: .2;
+}
+.inklayer-tools {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+}
+.inklayer-tools button, .inklayer-tools select {
+  flex: 1 0 auto;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 0 8px;
+  font: inherit;
+  box-shadow: none;
+}
+.inklayer-tools select { padding-right: 22px; }
+.inklayer-tools > span {
+  flex-basis: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 6px;
+  color: var(--text-muted);
+}
+.inklayer-tools .inklayer-mode {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.inklayer-tools .inklayer-color {
+  background: transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.inklayer-color::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1px solid var(--background-modifier-border);
+}
+.inklayer-color[aria-pressed="true"]::after {
+  outline: 2px solid var(--text-normal);
+  outline-offset: 3px;
+}
+.inklayer-tools .inklayer-arrow { font-size: 22px; padding: 0; }
+.inklayer-tools button:disabled { opacity: 0.4; }
+
+.inklayer-tools .inklayer-destination {
+  flex: 1 1 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.inklayer-marking .page { touch-action: none; cursor: text; }
+.inklayer-marking .textLayer ::selection,
+.inklayer-marked .textLayer ::selection {
+  background: rgba(255, 202, 40, .55);
+  color: transparent;
+}
+
+.inklayer-tools .inklayer-tool[aria-pressed="true"] {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.inklayer-surface.inklayer-multiply {
+  mix-blend-mode: multiply;
+}
+
+/* Post-its. A camada ocupa a página sem capturar eventos; só os
+   marcadores recebem toques. Em Escrever, a superfície de entrada fica acima. */
+.inklayer-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+}
+.inklayer-note-marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, .25);
+  background: #ffe680;
+  color: #5c4a00;
+  box-shadow: var(--shadow-s);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.inklayer-note-marker svg { width: 16px; height: 16px; }
+.inklayer-note-marker.inklayer-note-linked { border: 2px solid #b38f00; }
+.inklayer-note-marker.inklayer-note-conflict { background: #ffb3a0; }
+.inklayer-placing .page { cursor: copy; touch-action: none; }
+
+/* Painel no topo: o teclado do tablet ocupa a parte de baixo da tela. */
+.inklayer-note-editor {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+  z-index: 31;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-l);
+}
+.inklayer-note-editor[hidden] { display: none; }
+.inklayer-note-editor span { font-size: 12px; color: var(--text-muted); }
+.inklayer-note-editor textarea {
+  width: 100%;
+  min-height: 7em;
+  max-height: 40vh;
+  resize: vertical;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.inklayer-note-actions { display: flex; gap: 6px; }
+.inklayer-note-actions button { flex: 1; min-height: 40px; }
+
+/* Painel de anotações. Ocupa a coluna do menu, abaixo do botão,
+   e rola apenas a lista para manter a busca e os filtros sempre visíveis. */
+.inklayer-dock .inklayer-outline {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-s);
+  outline: none;
+}
+.inklayer-outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.inklayer-outline button { min-height: 36px; font: inherit; box-shadow: none; }
+.inklayer-outline input[type="search"] {
+  width: 100%;
+  min-height: 36px;
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.inklayer-outline-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.inklayer-outline-filters button { flex: 0 1 auto; padding: 0 10px; border-radius: 16px; }
+.inklayer-outline-filters button[aria-pressed="true"] {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.inklayer-outline-color::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1px solid var(--background-modifier-border);
+}
+.inklayer-outline-summary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.inklayer-outline-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.inklayer-outline-list button {
+  flex: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 6px 8px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+  background: transparent;
+}
+.inklayer-outline-list .inklayer-outline-page {
+  margin-top: 6px;
+  font-weight: 600;
+  background: var(--background-secondary);
+}
+.inklayer-outline-item { border-left: 4px solid var(--ink, transparent) !important; }
+.inklayer-outline-item[data-kind="note"] { border-left-color: #e0b800 !important; }
+
+/* Auditoria de referências a PDFs: link atual e proposto lado a lado. */
+.inklayer-audit-list { display: flex; flex-direction: column; gap: 12px; max-height: 60vh; overflow-y: auto; }
+.inklayer-audit-item { border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 8px 10px; }
+.inklayer-audit-item p { margin: 4px 0; }
+.inklayer-audit-where { font-size: var(--font-ui-small); color: var(--text-muted); overflow-wrap: anywhere; }
+.inklayer-audit-link { display: grid; grid-template-columns: 5.5em 1fr; gap: 6px; align-items: baseline; margin: 4px 0; }
+.inklayer-audit-link[hidden] { display: none; }
+.inklayer-audit-link code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.inklayer-audit-item select { max-width: 100%; margin: 4px 0; }
+.inklayer-audit-status { font-weight: 600; }
+.inklayer-audit-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.inklayer-audit-actions button { min-height: 36px; }
+
+/* Backlinks: marcador no canto superior direito da página citada. */
+.inklayer-backlinks { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+.inklayer-backlink-marker {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 6px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 14px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
+  box-shadow: var(--shadow-s);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.inklayer-backlink-marker svg { width: 14px; height: 14px; }
+.inklayer-backlink-panel {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+  max-height: 60%;
+  overflow-y: auto;
+  z-index: 31;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--shadow-l);
+}
+.inklayer-backlink-panel[hidden] { display: none; }
+.inklayer-backlink-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.inklayer-backlink-list { display: flex; flex-direction: column; gap: 4px; }
+.inklayer-backlink-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  text-align: left;
+  box-shadow: none;
+}
+.inklayer-backlink-item span { overflow-wrap: anywhere; }
+.inklayer-backlink-item small { color: var(--text-muted); white-space: nowrap; }
+
+/* Exportação para Markdown. */
+.inklayer-export fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+.inklayer-export label { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.inklayer-export-pages { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+.inklayer-export-pages input { width: 5em; }
+.inklayer-export-summary { font-weight: 600; margin: 6px 0; }
+.inklayer-export-preview { max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--font-ui-small); background: var(--background-secondary); border-radius: 6px; padding: 8px; }
+.inklayer-export-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.inklayer-export-actions button { min-height: 36px; }
+
+/* Recorte de área. Durante o modo, a página não rola nem seleciona
+   texto; o retângulo tracejado acompanha o zoom porque usa porcentagens. */
+.inklayer-cropping .page {
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.inklayer-crop-box {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  border: 2px dashed var(--interactive-accent, #7b6cd9);
+  background: rgba(123, 108, 217, 0.12);
+  pointer-events: none;
+}
+
+/* Modelos da exportação ocupam a largura da configuração. */
+.inklayer-template { flex-wrap: wrap; }
+.inklayer-template .setting-item-control { flex: 1 1 100%; }
+.inklayer-template textarea { width: 100%; font-family: var(--font-monospace); }
+
+/* Painel de edição do grifo: herda o painel do post-it. As ações quebram
+   linha no tablet em retrato; cada alvo mantém pelo menos 40 px. */
+.inklayer-highlight-editor q {
+  font-size: 13px;
+  color: var(--text-normal);
+  max-height: 4.5em;
+  overflow: hidden;
+}
+.inklayer-highlight-editor q[hidden] { display: none; }
+.inklayer-highlight-editor .inklayer-note-actions { flex-wrap: wrap; }
+.inklayer-highlight-editor .inklayer-note-actions button { flex: 1 1 30%; }
+.inklayer-highlight-editor .inklayer-note-actions button[hidden] { display: none; }
+.inklayer-highlight-colors { display: flex; flex-wrap: wrap; gap: 4px; }
+.inklayer-highlight-colors .inklayer-color {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+/* A folha mantém as proporções físicas independentemente do tema do cofre. */
+.ink-book {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-secondary);
+}
+.ink-book-tools, .ink-book-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+}
+.ink-book-form input {
+  flex: 1;
+  min-width: 130px;
+}
+.ink-book-tools {
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.ink-book-navigation button, .ink-book-tools button, .ink-book-tools select {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9px;
+}
+.ink-book-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-normal);
+}
+.ink-book-tools button[aria-pressed="true"] {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+/* A largura da aba pode ser bem menor que a da tela em modo dividido. */
+.ink-book-tools {
+  container-type: inline-size;
+}
+.ink-book-instruments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--background-secondary);
+}
+.ink-book-instruments button {
+  gap: 5px;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: var(--font-ui-small);
+}
+@container (max-width: 960px) {
+  .ink-book-instruments button span { display: none; }
+}
+.ink-book-color::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink-color);
+}
+.ink-book-tools button.ink-book-status {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.ink-book-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  touch-action: none;
+}
+.ink-book-scroll:not(.is-writing) canvas {
+  cursor: grab;
+}
+.ink-book-zoom {
+  display: flex;
+  background: var(--background-secondary);
+  border-radius: 9px;
+}
+.ink-book-tools .ink-book-zoom button {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.ink-book-tools .ink-book-zoom button:nth-child(2) {
+  min-width: 52px;
+  font-size: 13px;
+}
+.ink-book-grid {
+  display: grid;
+  width: var(--ink-zoom, 100%);
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ink-book-grid.is-spread {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ink-book-grid.is-spread .ink-book-page[aria-current] {
+  outline: 2px solid var(--interactive-accent, #7b6cd9);
+  outline-offset: 2px;
+}
+.ink-book-writing:not([hidden]), .ink-book-writing label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ink-book-writing, .ink-book-instruction {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: var(--font-ui-small);
+}
+.ink-book-writing output { min-width: 4em; }
+.ink-book-page {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  margin: auto;
+  background-color: var(--ink-paper, white);
+  box-shadow: 0 2px 8px #0002;
+  user-select: none;
+}
+/* Evita deslocar os botões quando o estado muda de Salvo para Salvando. */
+.ink-book-tools button.ink-book-status {
+  min-width: 84px;
+}
+.ink-book-color::before {
+  box-shadow: 0 0 0 1px var(--text-muted);
+}
+.ink-book-page canvas {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ink-book-scroll.is-writing canvas {
+  cursor: crosshair;
+}
+.ink-book-scroll.is-applying canvas {
+  cursor: pointer;
+}
+.ink-book-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+.ink-book-navigation span {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 44px;
+}
+
+/* O padrão fica sob a tinta. O espaçamento acompanha a proporção A4
+   (210 × 297 mm), inclusive ao redimensionar uma aba dividida. */
+.ink-book-page[data-paper="ruled"] {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--ink-rule, #b1cde8) 0);
+  background-size: 100% calc(100% * 8 / 297);
+}
+.ink-book-page[data-paper="grid"] {
+  background-image:
+    linear-gradient(to right, var(--ink-grid, #c9dcec) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ink-grid, #c9dcec) 1px, transparent 1px);
+  background-size: calc(100% * 5 / 210) calc(100% * 5 / 297);
+}
+.ink-book-page[data-paper="dots"] {
+  background-image: radial-gradient(circle, var(--ink-dot, #859fb8) 1px, transparent 1.3px);
+  background-size: calc(100% * 5 / 210) calc(100% * 5 / 297);
+}
+.ink-book-navigation select {
+  min-height: 36px;
+}
+
+.ink-book-links, .ink-book-links > div:not(.ink-book-link) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ink-book-links select, .ink-book-links button {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+}
+.ink-book-link { display: flex; align-items: center; gap: 8px; }
+.ink-book-links .ink-book-link button { width: auto; flex: 0 0 auto; }
+.ink-book-link > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ink-book-links > div:not(.ink-book-link) {
+  max-height: 35vh;
+  overflow-y: auto;
+}
+.ink-book-navigation button[hidden] {
+  display: none;
+}
+.ink-book-navigation button {
+  padding-inline: 8px;
+}
+
+/* O modo de foco dispensa as duas barras sem alterar a escala da folha. */
+.ink-book {
+  position: relative;
+}
+.ink-book > [hidden] {
+  display: none;
+}
+.ink-book button.ink-book-expand {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: var(--shadow-s);
+}
+.ink-book-organize {
+  display: grid;
+  gap: 12px;
+}
+.ink-book-organize label {
+  display: grid;
+  gap: 5px;
+}
+.ink-book-organize input {
+  width: 100%;
+}
+.ink-book-organize > div:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ink-book-organize p {
+  width: 100%;
+  margin: 0;
+}
+.ink-book-organize hr {
+  margin: 3px 0;
+}
+.ink-book-organize button {
+  min-height: 36px;
+}
+.ink-book-error {
+  color: var(--text-error);
+}
+
+/* Sobre papel colorido, as linhas azuis dão lugar a um cinza translúcido. */
+.ink-book-page[data-tint]:not([data-tint="white"]) {
+  --ink-rule: #0003;
+  --ink-grid: #0000001f;
+  --ink-dot: #0006;
+}
+
+/* Painéis suspensos das duas barras: cor, borracha e mais opções. */
+.inklayer-popover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 31;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-s);
+}
+.inklayer-popover[hidden], .inklayer-popover [hidden] { display: none !important; }
+.inklayer-popover :is(button, select) {
+  min-height: 40px;
+  border-radius: 8px;
+  font: inherit;
+}
+.inklayer-popover button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  height: auto;
+  padding: 4px 10px;
+  white-space: normal;
+  text-align: start;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-normal);
+}
+.inklayer-popover button:hover { background: var(--background-modifier-hover); }
+.inklayer-popover button[aria-pressed="true"]:not(.inklayer-swatch) {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+.inklayer-swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+/* No tablet, o Obsidian dá 20 px de espaçamento lateral a todo botão, com um
+   seletor mais específico que uma classe. Sem o elemento aqui, a bolinha
+   ficaria sem largura e só o contorno apareceria. */
+.inklayer-popover button.inklayer-swatch {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.inklayer-swatch::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink-color);
+  box-shadow: 0 0 0 1px var(--text-muted);
+}
+.inklayer-swatch[aria-pressed="true"]::before {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 3px;
+}
+.inklayer-section { display: grid; gap: 4px; }
+.inklayer-section + .inklayer-section {
+  padding-top: 8px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inklayer-heading { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+/* A seta discreta indica que o botão também abre um painel. */
+.ink-book-tools button.ink-book-menu::after {
+  content: "";
+  margin-inline-start: 4px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+  opacity: .6;
+}
+
+/* Mesma regra do Obsidian no tablet: sem isto, cada botão das barras do
+   caderno ganharia 40 px de largura. */
+.ink-book .ink-book-tools button { padding: 6px; }
+.ink-book .ink-book-navigation button { padding: 6px 8px; }
+.inklayer-popover .inklayer-section button:not(.inklayer-swatch) { padding: 4px 10px; }
+
+/* Formas prontas: os ícones são a própria forma, em miniatura. */
+.inklayer-popover.inklayer-shapes:not([hidden]) {
+  grid-template-columns: repeat(4, 48px);
+  gap: 4px;
+}
+.inklayer-popover.inklayer-shapes button {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  justify-content: center;
+}
+.inklayer-shapes svg {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink-book-page canvas.ink-book-preview { pointer-events: none; }
