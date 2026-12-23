@@ -10,6 +10,7 @@ import { NoteBoard } from "./notes";
 import { Editor } from "./editor";
 import { HeaderActions } from "./header-actions";
 import { Session } from "./session";
+import type { ExportKind } from "./toolbar";
 import { DocumentState } from "./metrics";
 import { PdfViewerAdapter } from "./viewer";
 import { AuditModal } from "./audit-modal";
@@ -139,32 +140,12 @@ export default class InkLayer extends Plugin implements SettingsHost {
     this.addCommand({
       id: "export-markdown",
       name: "Exportar anotações do PDF para Markdown",
-      callback: async () => {
-        if (!this.session) await this.start(true);
-        const session = this.session;
-        const path = this.path;
-        if (!session || !path) return;
-        const { strokes, notes } = session.annotations();
-        new ExportModal(
-          this.app,
-          path,
-          strokes,
-          notes,
-          (markdown) => session.deliver(markdown, "Exportação"),
-          this.settings.templates,
-        ).open();
-      },
+      callback: () => void this.exportAs("markdown"),
     });
     this.addCommand({
       id: "export-annotated-copy",
       name: "Exportar cópia do PDF com a tinta",
-      callback: async () => {
-        if (!this.session) await this.start(true);
-        const session = this.session;
-        const path = this.path;
-        if (!session || !path) return;
-        await this.exportCopy(path, session.annotations().strokes);
-      },
+      callback: () => void this.exportAs("copy"),
     });
     this.addCommand({
       id: "export-measurements",
@@ -337,6 +318,23 @@ export default class InkLayer extends Plugin implements SettingsHost {
     if (this.disposed || !this.session) return;
     this.detach();
     void this.start(false);
+  }
+  /** Exportação pedida pela paleta, pelo menu ⋯ ou pelo painel. */
+  private async exportAs(kind: ExportKind) {
+    if (!this.session) await this.start(true);
+    const session = this.session;
+    const path = this.path;
+    if (!session || !path) return;
+    const { strokes, notes } = session.annotations();
+    if (kind === "copy") return this.exportCopy(path, strokes);
+    new ExportModal(
+      this.app,
+      path,
+      strokes,
+      notes,
+      (markdown) => session.deliver(markdown, "Exportação"),
+      this.settings.templates,
+    ).open();
   }
   /**
    * Grava `<nome>-anotado.pdf` ao lado do original, com a tinta
@@ -645,6 +643,7 @@ export default class InkLayer extends Plugin implements SettingsHost {
       const session = this.session;
       // Só com a opção experimental ligada nas configurações.
       session.routePen(this.settings.autoSwitch);
+      session.onExport = (kind) => void this.exportAs(kind);
       session.onNotebooks = () => this.notebooks?.link();
       const header = new HeaderActions(view, {
         step: (direction) => session.step(direction),

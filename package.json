@@ -1,6 +1,6 @@
 {
   "name": "inklayer-pdf",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Write in .ink notebooks and annotate PDFs with a pen, keeping the original files untouched.",
   "license": "GPL-3.0-only",
   "repository": "github:cmsdutra/inklayer-pdf",

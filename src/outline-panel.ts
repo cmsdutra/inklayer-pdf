@@ -51,6 +51,8 @@ export class OutlinePanel {
   lastSearch = 0;
   /** Avisado ao abrir ou recolher, para o menu acompanhar o estado. */
   onChange?: () => void;
+  /** Pedido para exportar as anotações para Markdown. */
+  onExport?: () => void;
 
   constructor(
     private source: () => OutlineSource,
@@ -71,7 +73,12 @@ export class OutlinePanel {
     close.type = "button";
     close.textContent = "Recolher";
     close.onclick = () => this.close();
-    header.append(title, close);
+    const share = document.createElement("button");
+    share.type = "button";
+    share.textContent = "Exportar";
+    share.title = "Exportar anotações para Markdown";
+    share.onclick = () => this.onExport?.();
+    header.append(title, share, close);
     this.field.type = "search";
     this.field.placeholder = "Buscar em grifos e post-its";
     this.field.setAttribute("aria-label", "Buscar anotações");

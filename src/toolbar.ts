@@ -5,6 +5,9 @@ import { partialEraser, setPartialEraser } from "./eraser";
 import { eraserPopover, popover, type Popover } from "./popover";
 import type { DocumentState } from "./metrics";
 
+/** Exportações oferecidas no menu ⋯ e no painel de anotações. */
+export type ExportKind = "markdown" | "copy";
+
 // Os controles mudam com o modo. Em leitura, manter livres a página e os
 // menus do leitor. Os botões permanecem no DOM durante o uso da caneta.
 //
@@ -40,6 +43,8 @@ export class Toolbar {
       step: (direction: "undo" | "redo") => void;
       /** Janela de vínculos entre este PDF e os cadernos. */
       notebooks: () => void;
+      /** Exporta as anotações para Markdown ou a cópia do PDF com a tinta. */
+      export: (kind: ExportKind) => void;
       toggle: () => void;
       close: () => void;
     },
@@ -49,8 +54,9 @@ export class Toolbar {
     const button = (
       label: string,
       action: () => void,
-      edit = false,
+      parent: HTMLElement,
       icon?: string,
+      edit = false,
     ) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -70,10 +76,27 @@ export class Toolbar {
         action();
         this.update();
       };
-      (icon || edit ? strip : panel).appendChild(b);
+      parent.appendChild(b);
       if (edit) this.sync.push(() => (b.hidden = !state.inking));
       return b;
     };
+    /** Grupo com título no painel ⋯. */
+    const section = (title: string) => {
+      const group = document.createElement("div");
+      group.className = "inklayer-section";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", title);
+      const heading = document.createElement("span");
+      heading.className = "inklayer-heading";
+      heading.textContent = title;
+      group.append(heading);
+      panel.append(group);
+      return group;
+    };
+    const exporting = section("Exportar");
+    const target = section("Nota de destino");
+    const pageTools = section("PDF");
+    const system = section("InkLayer");
     // Não recriar nós de texto a cada leitura das métricas. O leitor observa mudanças no DOM.
     const setLabel = (b: HTMLButtonElement, label: string) => {
       const text = b.querySelector(".inklayer-label")!;
@@ -81,55 +104,64 @@ export class Toolbar {
       text.textContent = label;
       if (b.title) b.title = label;
     };
-    const mode = button("Escrever", actions.mode, false, "pencil");
-    mode.className = "inklayer-mode";
+    // Os dois modos ficam à vista, com o atual em destaque. Um botão único
+    // que nomeia o modo de destino parecia indicar o modo atual.
+    const modes = document.createElement("div");
+    modes.className = "inklayer-modes";
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "Modo");
+    strip.append(modes);
+    for (const [label, writing] of [
+      ["Ler", false],
+      ["Escrever", true],
+    ] as const) {
+      const b = button(
+        label,
+        () => {
+          if (state.writing !== writing) actions.mode();
+        },
+        modes,
+      );
+      b.className = "inklayer-mode";
+      this.sync.push(() =>
+        b.setAttribute("aria-pressed", String(state.writing === writing)),
+      );
+    }
+    // Com a caneta escrevendo em Ler, o modo só decide se o dedo navega. O
+    // cadeado substitui os dois botões e mostra o estado atual.
+    const lock = button("Navegação livre", actions.mode, strip, "lock-open");
+    lock.className = "inklayer-lock";
     this.sync.push(() => {
-      // Com a caneta escrevendo em Ler, o modo só decide se o dedo
-      // navega. O cadeado mostra o estado atual; sem a opção, o botão continua
-      // a nomear o modo de destino.
-      const lock = state.penRouting;
-      const label = lock
-        ? state.writing
-          ? "Navegação bloqueada"
-          : "Navegação livre"
-        : state.writing
-          ? "Ler"
-          : "Escrever";
-      if (mode.title === label) return;
-      setLabel(mode, label);
-      mode.classList.toggle("inklayer-lock", lock);
-      if (lock) mode.setAttribute("aria-pressed", String(state.writing));
-      else mode.removeAttribute("aria-pressed");
+      modes.hidden = state.penRouting;
+      lock.hidden = !state.penRouting;
+      const label = state.writing ? "Navegação bloqueada" : "Navegação livre";
+      lock.setAttribute("aria-pressed", String(state.writing));
+      if (lock.title === label) return;
+      setLabel(lock, label);
       setIcon(
-        mode.querySelector<HTMLElement>(".inklayer-icon")!,
-        lock
-          ? state.writing
-            ? "lock"
-            : "lock-open"
-          : state.writing
-            ? "book-open"
-            : "pencil",
+        lock.querySelector<HTMLElement>(".inklayer-icon")!,
+        state.writing ? "lock" : "lock-open",
       );
     });
-    const mark = button("Marca-texto", actions.mark, false, "text-select");
-    const copy = button("Copiar citação", actions.copy, false, "quote");
-    const send = button("Enviar à nota", actions.send, false, "send");
+    const mark = button("Marca-texto", actions.mark, strip, "text-select");
+    const copy = button("Copiar citação", actions.copy, strip, "quote");
+    const send = button("Enviar à nota", actions.send, strip, "send");
     const note = button(
       "Adicionar post-it",
       actions.addNote,
-      false,
+      strip,
       "sticky-note",
     );
-    const crop = button("Recortar área", actions.crop);
+    const crop = button("Recortar área", actions.crop, pageTools, "crop");
     // Disponível em Ler e em Escrever: navegar não altera a tinta.
-    const outline = button("Anotações do PDF", actions.outline, false, "list");
+    const outline = button("Anotações do PDF", actions.outline, strip, "list");
     this.sync.push(() =>
       outline.setAttribute("aria-expanded", String(actions.outlineOpen())),
     );
     const select = document.createElement("select");
     select.className = "inklayer-destination";
     select.setAttribute("aria-label", "Nota de destino");
-    panel.appendChild(select);
+    target.appendChild(select);
     this.menu.onOpen = () => {
       const notes = actions.notes();
       const selected = notes.findIndex(
@@ -155,7 +187,7 @@ export class Toolbar {
       copy.hidden =
         mark.hidden =
         send.hidden =
-        select.hidden =
+        target.hidden =
         note.hidden =
         crop.hidden =
           state.writing;
@@ -185,8 +217,9 @@ export class Toolbar {
           if (tool === "eraser" && state.tool === tool) eraser?.toggle();
           else actions.tool(tool);
         },
-        true,
+        strip,
         icon,
+        true,
       );
       b.className = "inklayer-tool";
       // Fora da faixa, que rola na horizontal e cortaria o painel.
@@ -199,7 +232,7 @@ export class Toolbar {
         b.setAttribute("aria-pressed", String(state.tool === tool)),
       );
     }
-    const ink = button("", () => inkMenu.toggle(), true);
+    const ink = button("", () => inkMenu.toggle(), strip, undefined, true);
     ink.className = "inklayer-color";
     ink.title = "Cor e espessura";
     ink.setAttribute("aria-label", ink.title);
@@ -253,35 +286,72 @@ export class Toolbar {
       ["redo", "Refazer", "↷"],
     ] as const) {
       // Também em Ler: grifos feitos ali entram no mesmo histórico.
-      const b = button(symbol, () => actions.step(dir));
-      strip.appendChild(b);
+      const b = button(symbol, () => actions.step(dir), strip);
       b.className = "inklayer-arrow";
       b.title = label;
       b.setAttribute("aria-label", label);
       this.sync.push(() => (b.disabled = !state.history[dir].length));
     }
-    button("Vincular caderno", () => {
-      this.menu.collapse();
-      actions.notebooks();
-    });
-    const visibility = button("Ocultar tinta", actions.toggle);
+    for (const [label, icon, kind] of [
+      ["Anotações para Markdown", "file-text", "markdown"],
+      ["Cópia do PDF com a tinta", "file-down", "copy"],
+    ] as const)
+      button(
+        label,
+        () => {
+          this.menu.collapse();
+          actions.export(kind);
+        },
+        exporting,
+        icon,
+      );
+    button(
+      "Vincular caderno",
+      () => {
+        this.menu.collapse();
+        actions.notebooks();
+      },
+      pageTools,
+      "notebook-pen",
+    );
+    const visibility = button(
+      "Ocultar tinta",
+      actions.toggle,
+      pageTools,
+      "eye",
+    );
     this.sync.push(() =>
       setLabel(visibility, state.invisible ? "Mostrar tinta" : "Ocultar tinta"),
     );
-    const metrics = button("Métricas", () => {
-      state.hidden = !state.hidden;
-    });
+    const metrics = button(
+      "Métricas",
+      () => {
+        state.hidden = !state.hidden;
+      },
+      system,
+      "activity",
+    );
     this.sync.push(() => {
       this.status.hidden = state.hidden;
       metrics.setAttribute("aria-expanded", String(!state.hidden));
     });
-    button("Trocar lado", () => this.menu.switchSide());
-    const hide = button("Ocultar botão", () => this.menu.toggleButton());
+    button(
+      "Trocar lado",
+      () => this.menu.switchSide(),
+      system,
+      "arrow-left-right",
+    );
+    const hide = button(
+      "Ocultar botão",
+      () => this.menu.toggleButton(),
+      system,
+      "pin",
+    );
     this.sync.push(() =>
       setLabel(hide, this.menu.buttonHidden ? "Fixar botão" : "Ocultar botão"),
     );
     this.sync.push(() => (hide.hidden = this.menu.inBar));
-    button("Sair", actions.close);
+    button("Sair", actions.close, system, "log-out");
     panel.appendChild(this.status);
     this.update();
   }

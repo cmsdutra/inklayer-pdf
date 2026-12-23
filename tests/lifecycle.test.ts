@@ -93,7 +93,7 @@ it("reabre o PDF após trocar de aba durante a gravação sem duplicar a barra",
       expect(root.querySelector(".inklayer-tools")).toBeTruthy(),
     );
     root.querySelector<HTMLButtonElement>(".inklayer-trigger")!.click();
-    root.querySelector<HTMLButtonElement>(".inklayer-mode")!.click();
+    root.querySelectorAll<HTMLButtonElement>(".inklayer-mode")[1].click();
     const input = root.querySelector<HTMLElement>(".inklayer-input")!;
     input.setPointerCapture = vi.fn();
     for (const type of ["pointerdown", "pointerup"]) {
@@ -172,7 +172,7 @@ it("usa a pasta de data.json e leva a tinta ao mudar a pasta", async () => {
       expect(root.querySelector(".inklayer-tools")).toBeTruthy(),
     );
     root.querySelector<HTMLButtonElement>(".inklayer-trigger")!.click();
-    root.querySelector<HTMLButtonElement>(".inklayer-mode")!.click();
+    root.querySelectorAll<HTMLButtonElement>(".inklayer-mode")[1].click();
     const input = root.querySelector<HTMLElement>(".inklayer-input")!;
     input.setPointerCapture = vi.fn();
     for (const type of ["pointerdown", "pointerup"]) {

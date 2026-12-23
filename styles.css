@@ -56,7 +56,6 @@
 .inklayer-bar .inklayer-strip .inklayer-arrow { font-size: 20px; }
 .inklayer-bar .inklayer-strip button:disabled { opacity: .35; }
 .inklayer-bar .inklayer-strip button:hover { background: var(--background-modifier-hover); }
-.inklayer-bar .inklayer-strip .inklayer-mode,
 .inklayer-bar .inklayer-strip button:is([aria-pressed="true"], [aria-expanded="true"]):not(.inklayer-color) {
   background: var(--interactive-accent);
   color: var(--text-on-accent);
@@ -72,16 +71,16 @@ body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: n
 .inklayer-action[aria-disabled="true"] { opacity: .35; }
 .inklayer-icon { display: grid; place-items: center; }
 .inklayer-tools .inklayer-icon { display: none; }
-/* O modo mostra o texto: o ícone se confundiria com o da Caneta. */
-.inklayer-bar .inklayer-strip .inklayer-mode { width: auto; padding: 0 12px; }
-.inklayer-bar .inklayer-mode:not(.inklayer-lock) .inklayer-icon { display: none; }
-/* O cadeado cabe em um ícone e só se destaca com a navegação bloqueada. */
-.inklayer-bar .inklayer-strip .inklayer-lock { width: 32px; padding: 0; }
-.inklayer-bar .inklayer-strip .inklayer-lock[aria-pressed="false"] {
-  background: transparent;
-  color: var(--icon-color);
+/* Ler e Escrever ficam juntos, com o modo atual em destaque. */
+.inklayer-modes { display: flex; gap: 2px; }
+.inklayer-bar .inklayer-modes {
+  flex: 0 0 auto;
+  margin-inline-end: 6px;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-hover);
 }
-.inklayer-bar button:is(:not(.inklayer-mode), .inklayer-lock) > .inklayer-icon + .inklayer-label {
+.inklayer-bar .inklayer-strip .inklayer-mode { width: auto; padding: 0 12px; }
+.inklayer-bar button:not(.inklayer-mode) > .inklayer-icon + .inklayer-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -93,7 +92,27 @@ body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: n
   .inklayer-bar .inklayer-strip :is(button, select) { height: 40px; }
   .inklayer-bar .inklayer-strip button { width: 40px; }
   .inklayer-bar .inklayer-strip .inklayer-color { width: 36px; }
-  .inklayer-bar .inklayer-strip .inklayer-lock { width: 40px; }
+  .inklayer-bar .inklayer-strip .inklayer-mode { width: auto; }
+}
+/* Com espaço, cada ferramenta mostra o nome ao lado do ícone. Com o cadeado,
+   a barra reúne as ferramentas de Ler e de Escrever e fica só com ícones. */
+.pdf-toolbar.inklayer-bar { container: inklayer-bar / inline-size; }
+@container inklayer-bar (min-width: 1200px) {
+  .inklayer-bar .inklayer-modes:not([hidden]) ~ button:has(> .inklayer-icon + .inklayer-label) {
+    width: auto;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .inklayer-bar .inklayer-modes:not([hidden]) ~ button > .inklayer-icon + .inklayer-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: var(--font-ui-small);
+  }
 }
 
 /* Somente os elementos visíveis interceptam eventos. O espaço abaixo
@@ -169,6 +188,21 @@ body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: n
   box-shadow: none;
 }
 .inklayer-tools select { padding-right: 22px; }
+/* Menu ⋯: uma ação por linha, em grupos com título. */
+.inklayer-tools .inklayer-section { flex: 1 0 100%; }
+.inklayer-tools .inklayer-section[hidden] { display: none; }
+.inklayer-tools .inklayer-section .inklayer-heading { padding: 2px 8px; }
+.inklayer-tools .inklayer-section button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: transparent;
+}
+.inklayer-tools .inklayer-section button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--background-modifier-hover);
+}
+.inklayer-tools .inklayer-section .inklayer-icon { display: grid; }
 .inklayer-tools > span {
   flex-basis: 100%;
   font-size: 12px;
@@ -176,7 +210,8 @@ body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: n
   padding: 6px;
   color: var(--text-muted);
 }
-.inklayer-tools .inklayer-mode {
+.inklayer-tools .inklayer-modes { flex: 1 0 100%; }
+.inklayer-tools :is(.inklayer-mode, .inklayer-lock)[aria-pressed="true"] {
   background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
@@ -310,9 +345,9 @@ body:is(.show-view-header, .is-phone) .inklayer-bar .inklayer-arrow { display: n
 .inklayer-outline-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
 }
+.inklayer-outline-header strong { flex: 1; }
 .inklayer-outline button { min-height: 36px; font: inherit; box-shadow: none; }
 .inklayer-outline input[type="search"] {
   width: 100%;

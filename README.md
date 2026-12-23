@@ -106,10 +106,12 @@ Abra um PDF. As ferramentas aparecem na barra do próprio leitor:
 
 | Modo | Na barra |
 |---|---|
-| **Ler** | Escrever, Marca-texto, Copiar citação, Enviar à nota, Adicionar post-it e Anotações do PDF |
-| **Escrever** | Ler, Anotações do PDF, Caneta, Grifar, Marca-texto livre, Borracha, cor e espessura |
+| **Ler** | Marca-texto, Copiar citação, Enviar à nota, Adicionar post-it e Anotações do PDF |
+| **Escrever** | Anotações do PDF, Caneta, Grifar, Marca-texto livre, Borracha, cor e espessura |
 
-**Desfazer**, **Refazer** e **Caderno deste PDF** ficam no cabeçalho da aba. O botão **⋯** reúne o recorte de área, a nota de destino, a visibilidade da tinta, as métricas e **Sair**. Para voltar depois de sair, use o comando **Abrir ou recarregar anotações do PDF**.
+**Ler** e **Escrever** ficam lado a lado, com o modo atual em destaque. Em janelas largas, cada ferramenta mostra o nome ao lado do ícone.
+
+**Desfazer**, **Refazer** e **Caderno deste PDF** ficam no cabeçalho da aba. O botão **⋯** reúne as exportações, o recorte de área, a nota de destino, a visibilidade da tinta, as métricas e **Sair**. Para voltar depois de sair, use o comando **Abrir ou recarregar anotações do PDF**.
 
 Em **Escrever**, a página fica fixa para a palma não a mover. Em **Ler**, role, amplie e selecione texto normalmente.
 
@@ -146,7 +148,7 @@ toque ──┼─ dedo ──────────────────�
         └─ palma, com a caneta por perto ▶ ignorada
 ```
 
-Um cadeado substitui a **Mão** no caderno e o botão **Escrever** no PDF. Fechado, ele bloqueia a navegação com o dedo. Depois de escrever, afaste a caneta e espere cerca de meio segundo para navegar. Se a palma encostar antes da caneta, a página ainda pode se mover; nesse caso, feche o cadeado.
+Um cadeado substitui a **Mão** no caderno e os botões **Ler** e **Escrever** no PDF. Fechado, ele bloqueia a navegação com o dedo. Depois de escrever, afaste a caneta e espere cerca de meio segundo para navegar. Se a palma encostar antes da caneta, a página ainda pode se mover; nesse caso, feche o cadeado.
 
 ## Do PDF para as notas
 
@@ -170,7 +172,7 @@ Em **⋯ → Recortar área**, arraste sobre a página. O PDF e a tinta visível
 
 ### Exportar para Markdown
 
-O comando **Exportar anotações do PDF para Markdown** reúne grifos e post-its em ordem de leitura. Filtre por cor e página e escolha entre criar uma nota, enviar à nota de destino ou copiar.
+Toque em **⋯ → Anotações para Markdown**, em **Exportar** no painel de anotações ou use o comando **Exportar anotações do PDF para Markdown**. A exportação reúne grifos e post-its em ordem de leitura. Filtre por cor e página e escolha entre criar uma nota, enviar à nota de destino ou copiar.
 
 ![Janela de exportação com filtros e prévia](images/exportar-markdown.png)
 
@@ -193,7 +195,7 @@ O comando **Auditar referências a PDFs nas notas** lista links quebrados, ambí
 
 ## Exportar uma cópia do PDF com a tinta
 
-O comando **Exportar cópia do PDF com a tinta** grava `<nome>-anotado.pdf` ao lado do original, com traços e grifos incorporados às páginas. A cópia abre em qualquer leitor. O InkLayer confere no fim se o original continua idêntico.
+**⋯ → Cópia do PDF com a tinta**, ou o comando **Exportar cópia do PDF com a tinta**, grava `<nome>-anotado.pdf` ao lado do original, com traços e grifos incorporados às páginas. A cópia abre em qualquer leitor. O InkLayer confere no fim se o original continua idêntico.
 
 Post-its não entram na cópia; use a exportação para Markdown. PDFs com senha ou criptografados não são aceitos.
 

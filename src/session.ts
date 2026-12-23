@@ -8,7 +8,7 @@ import {
 } from "./destination";
 import { Editor } from "./editor";
 import { EraserGesture, partialEraser } from "./eraser";
-import { Toolbar } from "./toolbar";
+import { Toolbar, type ExportKind } from "./toolbar";
 import { DocumentState } from "./metrics";
 import { sample, percentile, type Stroke } from "./ink";
 import { PdfViewerAdapter } from "./viewer";
@@ -80,6 +80,8 @@ export class Session {
   onCrop?: (page: number, image: HTMLCanvasElement, notePath?: string) => void;
   /** Pedido para vincular um caderno a este PDF, pelo menu ⋯. */
   onNotebooks?: () => void;
+  /** Pedido de exportação, pelo menu ⋯ ou pelo painel de anotações. */
+  onExport?: (kind: ExportKind) => void;
   /** Avisado quando o histórico ou o estado das ferramentas pode ter mudado. */
   onUpdate?: () => void;
   private crop: AreaCrop;
@@ -291,6 +293,10 @@ export class Session {
       jump,
       this.listeners.signal,
     );
+    this.outline.onExport = () => {
+      this.outline.close();
+      this.onExport?.("markdown");
+    };
     this.outline.onChange = () => this.toolbar?.update();
     this.toolbar = new Toolbar(this.state, this.listeners.signal, {
       outline: () => this.toggleOutline(),
@@ -351,6 +357,7 @@ export class Session {
       tool,
       step: (dir) => this.step(dir),
       notebooks: () => this.onNotebooks?.(),
+      export: (kind) => this.onExport?.(kind),
       toggle: () => {
         this.cancel();
         this.state.invisible = this.viewer.invisible = !this.state.invisible;

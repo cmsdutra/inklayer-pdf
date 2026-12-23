@@ -55,7 +55,7 @@ it("separa leitura, toque e escrita, descarta cancelamentos e limpa a sessão", 
   expect(panel.hidden).toBe(true);
   trigger.click();
   const buttons = panel.querySelectorAll("button");
-  buttons[0].click();
+  buttons[1].click();
   expect(input.hidden).toBe(false);
   expect(event("pointerdown", "touch")).toBe(false);
   const touch = new Event("touchstart", { bubbles: true, cancelable: true });
@@ -247,18 +247,20 @@ it("escreve com a caneta em Ler e deixa o dedo com o leitor", () => {
     expect(persist).toHaveBeenCalledTimes(1);
 
     // Escrever fixo continua usando a própria superfície.
-    root.querySelector<HTMLButtonElement>(".inklayer-mode")!.click();
+    root.querySelector<HTMLButtonElement>(".inklayer-lock")!.click();
     expect(input.hidden).toBe(false);
     expect(root.textContent).toContain("Navegação bloqueada");
-    const mode = root.querySelector(".inklayer-mode")!;
+    const mode = root.querySelector<HTMLElement>(".inklayer-lock")!;
     expect(mode.getAttribute("aria-pressed")).toBe("true");
     event(input, "pointerdown");
     event(input, "pointerup");
     expect(persist).toHaveBeenCalledTimes(2);
-    root.querySelector<HTMLButtonElement>(".inklayer-mode")!.click();
+    root.querySelector<HTMLButtonElement>(".inklayer-lock")!.click();
     session.routePen(false);
     // Sem a opção, o botão volta a nomear os modos.
-    expect(button("Escrever").hasAttribute("aria-pressed")).toBe(false);
+    expect(mode.hidden).toBe(true);
+    expect(button("Ler").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Escrever").getAttribute("aria-pressed")).toBe("false");
     expect(tap()).toBe(true);
     expect(persist).toHaveBeenCalledTimes(2);
   } finally {

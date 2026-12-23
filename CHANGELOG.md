@@ -2,6 +2,17 @@
 
 Mudanças relevantes de cada versão, no formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.18.1] - 2026-12-23
+
+### Alterado
+
+- Barra do PDF: **Ler** e **Escrever** lado a lado, com o modo atual em destaque, e nomes ao lado dos ícones em janelas largas.
+- Menu ⋯ do PDF em grupos com título, uma ação por linha.
+
+### Adicionado
+
+- Exportação das anotações para Markdown no menu ⋯ e no painel de anotações, e da cópia do PDF com a tinta no menu ⋯. Antes, só pela paleta de comandos.
+
 ## [0.18.0] - 2026-12-23
 
 Primeira versão pública.
@@ -24,4 +35,5 @@ Primeira versão pública.
 - Recorte de área em PNG, exportação para Markdown e cópia do PDF com a tinta.
 - Caneta escreve e dedo navega, sem trocar de modo (experimental).
 
+[0.18.1]: https://github.com/cmsdutra/inklayer-pdf/releases/tag/0.18.1
 [0.18.0]: https://github.com/cmsdutra/inklayer-pdf/releases/tag/0.18.0

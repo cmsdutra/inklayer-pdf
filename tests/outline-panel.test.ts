@@ -262,6 +262,20 @@ it("no leitor, abre o post-it e prepara o grifo para Enviar à nota", () => {
   expect(writeText).toHaveBeenCalledWith(
     expect.stringContaining("#page=2&selection=1,0,1,5"),
   );
+  // A exportação parte do painel e do menu ⋯, e recolhe os dois.
+  const onExport = (session.onExport = vi.fn());
+  const press = (label: string) =>
+    [...root.querySelectorAll("button")]
+      .find((b) => b.textContent === label)!
+      .click();
+  session.toggleOutline();
+  press("Exportar");
+  expect(session.outline.open).toBe(false);
+  if (tools.hidden) session.toggleMenu();
+  press("Anotações para Markdown");
+  expect(tools.hidden).toBe(true);
+  press("Cópia do PDF com a tinta");
+  expect(onExport.mock.calls).toEqual([["markdown"], ["markdown"], ["copy"]]);
   session.destroy();
   expect(root.querySelector(".inklayer-outline")).toBeNull();
 });
