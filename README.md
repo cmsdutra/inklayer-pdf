@@ -4,7 +4,7 @@ Escreva em cadernos e anote PDFs com caneta no Obsidian, no computador ou no tab
 
 > **In English:** InkLayer PDF adds pen-first handwriting to Obsidian. Write in `.ink` notebooks, or draw, highlight and add sticky notes on top of PDFs in the native viewer. Annotations are stored as JSON files in your vault and the original PDF is never modified. No account, no telemetry, no network services. The interface is currently in Brazilian Portuguese.
 
-![PDF com grifos, post-its e escrita à mão, e o painel de cor e espessura aberto](images/barra-leitor.png)
+![PDF em modo Escrever, com o nome de cada ferramenta na barra e o painel de cor e espessura aberto](images/barra-leitor.png)
 
 | Quero… | Veja |
 |---|---|
@@ -113,6 +113,8 @@ Abra um PDF. As ferramentas aparecem na barra do próprio leitor:
 
 **Desfazer**, **Refazer** e **Caderno deste PDF** ficam no cabeçalho da aba. O botão **⋯** reúne as exportações, o recorte de área, a nota de destino, a visibilidade da tinta, as métricas e **Sair**. Para voltar depois de sair, use o comando **Abrir ou recarregar anotações do PDF**.
 
+![Menu ⋯ do PDF, com as exportações no topo](images/menu-pdf.png)
+
 Em **Escrever**, a página fica fixa para a palma não a mover. Em **Ler**, role, amplie e selecione texto normalmente.
 
 ### Grifar
@@ -134,7 +136,7 @@ Se dois aparelhos editarem a mesma nota antes de sincronizar, o InkLayer guarda 
 
 ### Navegar pelas anotações
 
-**Anotações do PDF** abre um painel com grifos, post-its e páginas rabiscadas, em ordem de leitura. A busca ignora acentos e maiúsculas. Os botões filtram por cor ou só post-its. Toque em um item para ir até ele.
+**Anotações do PDF** abre um painel com grifos, post-its e páginas rabiscadas, em ordem de leitura. A busca ignora acentos e maiúsculas. Os botões filtram por cor ou só post-its. Toque em um item para ir até ele e em **Exportar** para levar as anotações para Markdown.
 
 ![Painel de anotações com busca e filtros](images/painel-anotacoes.png)
 
